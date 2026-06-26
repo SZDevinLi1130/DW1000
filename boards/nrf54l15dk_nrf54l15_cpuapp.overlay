@@ -1,0 +1,110 @@
+/*
+ * Copyright (c) 2024 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/*
+ * 在 SPI00 总线上添加 DW1000 UWB 模块
+ *
+ * 引脚连接 (nRF54L15 DK <-> DW1000):
+ *   P2.1  (SCK)   <-> SPI_CLK
+ *   P2.2  (MOSI)  <-> SPI_MOSI
+ *   P2.4  (MISO)  <-> SPI_MISO
+ *   P2.3  (CS)    <-> SPI_CS
+ *   P1.11 (IRQ)   <-> IRQ
+ *   P1.12 (RST)   <-> RST
+ *
+ * 注意: nrf54l15dk_common.dtsi 中 spi00 已有 MX25R64 flash 芯片 (reg=<0>, CS=P2.5)。
+ *       本 overlay 追加第二个 CS (P2.3)，DW1000 使用 reg=<1> 以区分。
+ *       如果不用 flash，可将其 status 设为 "disabled"。
+ */
+
+&spi21 {
+	status = "okay";
+	/* 追加 DW1000 的 CS 引脚 */
+	cs-gpios = <&gpio2 10 GPIO_ACTIVE_LOW>;
+	rx-delay = <0>;
+
+	pinctrl-0 = <&spi21_default_alt>;
+	pinctrl-1 = <&spi21_sleep_alt>;
+	pinctrl-names = "default", "sleep";
+
+	dw1000: dw1000@0 {
+		compatible = "decawave,dw1000";
+		status = "okay";
+		reg = <0>;
+		spi-max-frequency = <8000000>;
+		int-gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpio1 12 GPIO_ACTIVE_LOW>;
+	};
+};
+
+
+&uart20 {
+	status = "disabled";
+	current-speed = <115200>;
+	/delete-property/ hw-flow-control;
+};
+
+&pinctrl {
+	spi21_default_alt: spi21_default_alt {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 2, 6)>,
+				<NRF_PSEL(SPIM_MISO, 2, 9)>,
+				<NRF_PSEL(SPIM_MOSI, 2, 8)>;
+				nordic,drive-mode = <NRF_DRIVE_H0H1>;
+		};
+	};
+
+	spi21_sleep_alt: spi21_sleep_alt {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 2, 6)>,
+				<NRF_PSEL(SPIM_MISO, 2, 9)>,
+				<NRF_PSEL(SPIM_MOSI, 2, 8)>;
+				nordic,drive-mode = <NRF_DRIVE_H0H1>;
+			low-power-enable;
+		};
+	};
+};
+
+
+&pwm20 {
+	status = "disabled";
+};
+
+&led0 {
+	status = "disabled";
+};
+&led1 {
+	status = "disabled";
+};
+&led2 {
+	status = "disabled";
+};
+&led3 {
+	status = "disabled";
+};
+
+&button0 {
+	status = "disabled";
+};
+&button1 {
+	status = "disabled";
+};
+&button2 {
+	status = "disabled";
+};
+&button3 {
+	status = "disabled";
+};
+
+&spi00 {
+	status = "disabled";
+};
+
+&mx25r64 {
+	status = "disabled";
+};
+
+

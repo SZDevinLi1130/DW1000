@@ -1,0 +1,13 @@
+# Build outputs
+build/
+build_*/
+_build/
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db

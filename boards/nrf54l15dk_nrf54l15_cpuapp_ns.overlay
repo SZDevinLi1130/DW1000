@@ -1,0 +1,29 @@
+/*
+ * 在 SPI00 总线上添加 DW1000 UWB 模块
+ *
+ * 引脚连接 (nRF54L15 DK <-> DW1000):
+ *   P2.1  (SCK)   <-> SPI_CLK
+ *   P2.2  (MOSI)  <-> SPI_MOSI
+ *   P2.4  (MISO)  <-> SPI_MISO
+ *   P2.3  (CS)    <-> SPI_CS
+ *   P1.11 (IRQ)   <-> IRQ
+ *   P1.12 (RST)   <-> RST
+ *
+ * 注意: nrf54l15dk_common.dtsi 中 spi00 已有 MX25R64 flash 芯片 (reg=<0>, CS=P2.5)。
+ *       本 overlay 追加第二个 CS (P2.3)，DW1000 使用 reg=<1> 以区分。
+ *       如果不用 flash，可将其 status 设为 "disabled"。
+ */
+
+&spi00 {
+	/* 追加 DW1000 的 CS 引脚，保留 flash 的 CS */
+	cs-gpios = <&gpio2 5 GPIO_ACTIVE_LOW>, <&gpio2 3 GPIO_ACTIVE_LOW>;
+
+	dw1000: dw1000@1 {
+		compatible = "decawave,dw1000";
+		status = "okay";
+		reg = <1>;
+		spi-max-frequency = <2000000>;
+		int-gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpio1 12 GPIO_ACTIVE_LOW>;
+	};
+};
